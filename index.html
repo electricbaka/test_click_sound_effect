@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>クリックでチーン</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --fg: #e5e7eb;
+      --accent: #38bdf8;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans JP", sans-serif;
+    }
+    .wrap {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 24px;
+    }
+    button#playBtn {
+      font-size: 48px;
+      padding: 24px 48px;
+      border-radius: 16px;
+      border: 2px solid var(--accent);
+      color: var(--bg);
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(56,189,248,0.3);
+      transition: transform .05s ease, box-shadow .2s ease, background .2s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button#playBtn:active {
+      transform: translateY(1px) scale(0.995);
+      box-shadow: 0 6px 18px rgba(56,189,248,0.22);
+    }
+    .hint {
+      opacity: 0.8;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <button id="playBtn" type="button">鳴らす 🔔</button>
+    <div class="hint">同階層にある「チーン2.mp3」を再生します。</div>
+  </div>
+
+  <!--
+    メモ:
+    - 音源ファイル「チーン2.mp3」をこのHTMLファイルと同じフォルダに置いてください。
+    - 別パスの場合は、下の audio 要素の src を変更してください。
+  -->
+  <audio id="bell" src="チーン2.mp3" preload="auto"></audio>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('playBtn');
+      const audio = document.getElementById('bell');
+
+      // 連打時も先頭から鳴らせるように
+      async function playBell() {
+        try {
+          audio.currentTime = 0;
+          await audio.play();
+        } catch (err) {
+          // iOS 等でのオーディオロック対策: ユーザ操作時に再試行
+          console.warn('再生できませんでした。もう一度クリックしてください。', err);
+        }
+      }
+
+      // 初回タップで確実に鳴るように、オーディオの再生をトリガ
+      btn.addEventListener('click', playBell);
+    })();
+  </script>
+</body>
+</html>
+
